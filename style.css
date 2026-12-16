@@ -643,3 +643,18 @@ body.kn .en-lock .arch-kn { display: none; }
    without this, phones shift the whole view right once the photos load */
 html, body { overflow-x: clip; max-width: 100%; }
 .couple { overflow: hidden; }
+
+/* countdown photo ring: the oval itself never moves (a rotating oval tilts off the photo);
+   instead a soft gold light travels round it */
+@property --orbit { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.cd-photo::after {
+  inset: -10px; border: 0; padding: 2px; transform: none;
+  background: conic-gradient(from var(--orbit), rgba(201, 151, 62, .3) 0 62%, #e9c46a 76%, #fff4cf 82%, #e9c46a 88%, rgba(201, 151, 62, .3) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  animation: orbit 5s linear infinite;
+}
+@keyframes orbit { to { --orbit: 360deg; } }
+/* a second, finer ring just outside, still and dotted, for depth */
+.cd-photo::before { content: ""; position: absolute; inset: -17px; border-radius: 50%; border: 1px dotted rgba(201, 151, 62, .55); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cd-photo::after { animation: none; } }

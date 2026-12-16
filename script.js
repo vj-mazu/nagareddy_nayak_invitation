@@ -700,11 +700,12 @@ const CONFIG = {
   });
 
   /* ---------- language ------------------------------------------------- */
+  // animations replay every time a block comes into view, scrolling down or back up:
+  // play once 12% is visible, reset only when it is completely off-screen (so nothing blinks at the edge)
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add("in");
-    io.unobserve(e.target);
-  }), { threshold: .12 });
+    if (e.intersectionRatio >= .12) e.target.classList.add("in");
+    else if (!e.isIntersecting) e.target.classList.remove("in");
+  }), { threshold: [0, .12] });
 
   // "date · time" → date on one line, the time on the next, so nothing runs into the centre line
   const clock = (t) => { const i = t.lastIndexOf(" · "); return i > 0 && t.slice(i).includes(":") ? `<span>${t.slice(0, i)}</span><span class="clk">${t.slice(i + 3)}</span>` : `<span>${t}</span>`; };
@@ -735,7 +736,7 @@ const CONFIG = {
     document.title = t.title;
     $("#hosts").innerHTML = CONFIG.hosts.map((h) => `<li>${h[lang]}${h.role ? `<small>${h.role[lang]}</small>` : ""}</li>`).join("");
     $$(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
-    $$("#story p:not(.in), .timeline li:not(.in)").forEach((el) => io.observe(el));
+    $$("#story p, .timeline li").forEach((el) => io.observe(el));
   };
   // the invitation always opens in ಕನ್ನಡ; guests can switch to English with the button
   lang = "kn";
