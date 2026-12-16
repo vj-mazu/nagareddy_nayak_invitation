@@ -218,7 +218,8 @@ const CONFIG = {
     },
     en: {
       om: "|| Shri Ganeshaya Namah ||",
-      familyTitle: "Nakka Kutumbadavaru", familySub: "Wedding Invitation", familyCardSub: "Wedding Invitation",
+      familyTitle: "ನಕ್ಕ ಕುಟುಂಬದವರ", // family name stays in Kannada in both languages
+      familySub: "Wedding Invitation", familyCardSub: "Wedding Invitation",
       title: "Nagareddy Nayak & Jayalakshmi — Wedding Invitation",
       kidsAnnaNames: "Eshwara, Indu, Thirumalesha, Janardhana, Shwetha, Sudeep, Bharath, Parashuram, Huseni, Gowtham, Ashoka",
       kidsMavaNames: "Bharathi, Manashree, Sandhya, Manjula, Vennela, Soni, Sitara, Siddhartha, Indushree",

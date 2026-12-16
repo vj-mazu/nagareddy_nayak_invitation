@@ -686,3 +686,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 #dock-next.top .nx svg { animation: none; opacity: 1; transform: none; }
 #dock-next.top .nx svg + svg { opacity: 0; }
 .dock a, .dock button { width: 78px; }
+
+/* "ನಕ್ಕ ಕುಟುಂಬದವರ" is always Kannada (envelope + card, either language): Kannada font on the gentler arch */
+.arch .arch-en { display: none !important; }
+.arch .arch-kn { display: inline !important; font-family: var(--kn) !important; font-size: 31px !important; letter-spacing: 0 !important; word-spacing: .18em !important; }
