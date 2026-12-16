@@ -673,3 +673,6 @@ html, body { overflow-x: clip; max-width: 100%; }
 /* closing block (the reply form was removed): signature, date and replay button */
 .closing { padding: 64px 0 120px; }
 .closing footer { margin-top: 0; }
+
+/* story heading sits in a clear band between the clouds; a soft paper glow keeps it crisp */
+.cloud-head h2 { text-shadow: 0 0 10px rgba(244, 240, 234, .95), 0 0 22px rgba(244, 240, 234, .8); }

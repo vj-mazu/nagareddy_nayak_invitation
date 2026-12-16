@@ -466,7 +466,8 @@ const CONFIG = {
   function cloudsHeadSVG() {
     const f = id("st"), p = id("sp");
     let s = `<defs>${stitchDefs(f, p)}</defs><g filter="url(#${f})">`;
-    [[60, 60, 1.1], [180, 40, .9], [300, 70, 1.3], [440, 45, 1], [520, 90, .8], [110, 140, 1], [250, 150, 1.2], [400, 150, .9], [520, 170, .7]]
+    // clouds frame the heading: a row above, a row below, two peeking in at the sides; the middle band (y 45-130) stays clear
+    [[75, 24, .8], [205, 14, .62], [345, 18, .68], [485, 26, .8], [22, 92, .95], [540, 96, .9], [125, 170, .95], [285, 180, 1.1], [445, 168, .9]]
       .forEach(([x, y, k], i) => (s += cloud(x, y, k, i % 2 ? "#a9b6dc" : "#c4bfe0")));
     s += `</g>`;
     return `<svg viewBox="0 0 560 200" preserveAspectRatio="xMidYMid slice">${s}</svg>`;
