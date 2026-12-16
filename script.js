@@ -786,10 +786,23 @@ const CONFIG = {
   /* ---------- quick actions (bottom bar) ------------------------------- */
   $("#dock-call").href = "tel:+91" + CONFIG.phones[0];
   $("#dock-map").href = $("#map").href;
+  // middle button of the bottom bar: each tap glides to the next part of the invitation; at the end it returns to the top
+  const nextBtn = $("#dock-next"), nextLabel = $("#dock-next .nx-label");
+  let atEnd = false;
+  nextBtn.addEventListener("click", () => {
+    if (atEnd) return scrollTo({ top: 0, behavior: "smooth" });
+    const parts = $$("main > section").filter((el) => !el.hidden && el.offsetHeight > 120);
+    const next = parts.find((el) => el.getBoundingClientRect().top > 12);
+    if (next) next.scrollIntoView({ behavior: "smooth", block: "start" });
+    else scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+  });
   const prog = $("#progress");
   addEventListener("scroll", () => {
     const h = document.documentElement.scrollHeight - innerHeight;
     prog.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+    document.body.classList.toggle("scrolled", scrollY > 60);
+    const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 60;
+    if (end !== atEnd) { atEnd = end; nextBtn.classList.toggle("top", end); nextLabel.textContent = end ? "Top" : "Scroll"; }
   }, { passive: true });
 
   /* ---------- falling petals (marigold + jasmine) ---------------------- */
