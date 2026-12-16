@@ -638,3 +638,8 @@ body.kn .en-lock .crest-sub { font-size: 11px; letter-spacing: .32em; text-trans
 body.kn .en-lock .arch-text { font-size: 29px; letter-spacing: .03em; }
 body.kn .en-lock .arch-en { display: inline; }
 body.kn .en-lock .arch-kn { display: none; }
+
+/* never let anything widen the page sideways (the gallery fly-in starts off-screen):
+   without this, phones shift the whole view right once the photos load */
+html, body { overflow-x: clip; max-width: 100%; }
+.couple { overflow: hidden; }
