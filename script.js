@@ -519,37 +519,61 @@ const CONFIG = {
   };
 
   /* ---------- filigree frame (celebration) + tile ---------------------- */
-  const sprigAt = (x, y, a, s) =>
-    `<path transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0 0Q5-8 14-5Q9 3 0 0Z" fill="#d9d5c8" fill-opacity=".25"/>`;
+  // one leaf: base at (0,0), pointing along +x; .lf parts pop in after the stems have drawn
+  let leafN = 0;
+  const leafAt = (x, y, a, sc = 1) => {
+    const d = (1 + Math.min(leafN++, 40) * .035).toFixed(2);
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(${sc})">` +
+      `<path class="lf" style="--d:${d}s" d="M0 0C3-4.2 9-5.2 14 0C9 5.2 3 4.2 0 0Z"/>` +
+      `<path class="lf rib" style="--d:${d}s" d="M1.5 0Q7 .6 12 0"/></g>`;
+  };
+  const bloom4 = (x, y, r) => {
+    let f = "";
+    for (let k = 0; k < 4; k++) f += `<g transform="rotate(${45 + k * 90} ${x} ${y})"><ellipse class="lf fl" style="--d:2.2s" cx="${x}" cy="${y - r * .55}" rx="${r * .38}" ry="${r * .6}"/></g>`;
+    return f + `<circle class="lf fc" style="--d:2.3s" cx="${x}" cy="${y}" r="${r * .3}"/>`;
+  };
+  // quadratic bezier point + tangent angle
+  const qb = (p0, p1, p2, t) => {
+    const u = 1 - t;
+    return { x: u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], y: u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1],
+      a: Math.atan2(2 * u * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]), 2 * u * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0])) * 180 / Math.PI };
+  };
+  // a vine along a quadratic curve, leaves alternating either side and pointing the way it grows
+  const vine = (p0, p1, p2, n, sc = .8) => {
+    let v = `<path class="st" d="M${p0}Q${p1} ${p2}"/>`;
+    for (let k = 1; k <= n; k++) {
+      const q = qb(p0, p1, p2, k / (n + .6));
+      v += leafAt(q.x, q.y, q.a + (k % 2 ? -38 : 38), sc * (1 - k * .04));
+    }
+    const tip = qb(p0, p1, p2, 1);
+    return v + leafAt(tip.x, tip.y, tip.a, sc * .8);
+  };
   function filigree() {
     let out = "";
+    leafN = 0;
+    // double frame with concave corners
     for (const [i, n] of [[20, 20], [27, 17]]) {
       const x1 = i, y1 = i + 6, x2 = 320 - i, y2 = 434 - i;
-      out += `<path d="M${x1 + n} ${y1}H${x2 - n}Q${x2 - n} ${y1 + n} ${x2} ${y1 + n}V${y2 - n}Q${x2 - n} ${y2 - n} ${x2 - n} ${y2}H${x1 + n}Q${x1 + n} ${y2 - n} ${x1} ${y2 - n}V${y1 + n}Q${x1 + n} ${y1 + n} ${x1 + n} ${y1}Z"/>`;
+      out += `<path class="st" d="M${x1 + n} ${y1}H${x2 - n}Q${x2 - n} ${y1 + n} ${x2} ${y1 + n}V${y2 - n}Q${x2 - n} ${y2 - n} ${x2 - n} ${y2}H${x1 + n}Q${x1 + n} ${y2 - n} ${x1} ${y2 - n}V${y1 + n}Q${x1 + n} ${y1 + n} ${x1 + n} ${y1}Z"/>`;
     }
-    for (const [x, dir] of [[13, -1], [307, 1]]) {
-      for (const [from, to] of [[200, 60], [240, 380]]) {
-        out += `<path d="M${x} ${from}Q${x + dir * 9} ${(from + to) / 2} ${x} ${to}"/>`;
-        for (let k = 1; k < 8; k++) {
-          const t = k / 8, y = from + (to - from) * t, px = x + dir * 18 * t * (1 - t), up = to > from ? 60 : -60;
-          out += sprigAt(px, y, dir > 0 ? up * .7 : 180 - up * .7, 1) + sprigAt(px, y + 7, dir > 0 ? 180 - up : up, .8);
-        }
-      }
-    }
-    // kalasha (top) and diya (bottom) with leaf garlands
+    // corner ornament, drawn once for the top-left corner (corner point at 0,0) and mirrored exactly to the others
+    const corner = `<path class="st" d="M0 0C-3-3-9-3-10-8C-11-13-5-15-3-11C-2-9-4-7-6-8"/>` +
+      vine([2, -4], [16, -9], [34, -5], 3, .72) + vine([-4, 2], [-9, 16], [-5, 34], 3, .72) + bloom4(0, 0, 7);
+    for (const [tx, ty, sx, sy] of [[20, 26, 1, 1], [300, 26, -1, 1], [20, 414, 1, -1], [300, 414, -1, -1]])
+      out += `<g transform="translate(${tx} ${ty}) scale(${sx} ${sy})">${corner}</g>`;
+    // mid-side sprays (left drawn, right mirrored)
+    const side = vine([-9, 0], [-14, -18], [-9, -36], 3, .66) + vine([-9, 0], [-14, 18], [-9, 36], 3, .66) + bloom4(-9, 0, 5.5);
+    out += `<g transform="translate(20 220)">${side}</g><g transform="translate(300 220) scale(-1 1)">${side}</g>`;
+    // kalasha (top) and diya (bottom), each with a leaf garland either side
     for (const [y, f] of [[26, 1], [414, -1]]) {
       out += `<g transform="translate(160 ${y}) scale(1 ${f})">`;
       out += f > 0
-        ? `<path d="M-11 -2Q-14 8 -8 12Q0 16 8 12Q14 8 11 -2Z"/><path d="M-9 -2H9M-6 -6Q0 -14 6 -6M0 -14V-19"/><path d="M-6 -7Q-14 -14 -18 -10M6 -7Q14 -14 18 -10"/>`
-        : `<path d="M-14 -2H14Q12 8 0 8Q-12 8 -14 -2Z"/><path d="M0 -4Q5 -11 0 -17Q-5 -11 0 -4Z"/>`;
-      out += `<path d="M-22 4Q-55 -8 -86 2M22 4Q55 -8 86 2"/>`;
-      for (let k = 0; k < 5; k++) {
-        const x = 34 + k * 11, yy = -2 + Math.abs(k - 2) * 1.2;
-        out += sprigAt(x, yy, -35, .75) + sprigAt(x, yy, 30, .65) + sprigAt(-x, yy, 215, .75) + sprigAt(-x, yy, 150, .65);
-      }
-      out += `</g>`;
+        ? `<path class="st" d="M-11 -2Q-14 8 -8 12Q0 16 8 12Q14 8 11 -2Z"/><path class="st" d="M-9 -2H9M-6 -6Q0 -14 6 -6M0 -14V-19"/><path class="st" d="M-6 -7Q-14 -14 -18 -10M6 -7Q14 -14 18 -10"/>`
+        : `<path class="st" d="M-14 -2H14Q12 8 0 8Q-12 8 -14 -2Z"/><path class="st" d="M0 -4Q5 -11 0 -17Q-5 -11 0 -4Z"/>`;
+      const g = vine([20, 2], [52, -9], [86, 1], 5, .7);
+      out += g + `<g transform="scale(-1 1)">${g}</g></g>`;
     }
-    $("#filigree").innerHTML = out.replace(/<path /g, '<path pathLength="1" ');
+    $("#filigree").innerHTML = out.replace(/<path class="st"/g, '<path class="st" pathLength="1"');
 
     let tile = `<rect x="2" y="2" width="296" height="88" fill="#f4ecdc" stroke="#b58a47" stroke-width="3"/><rect x="8" y="8" width="284" height="76" fill="none" stroke="#b58a47"/>` +
       `<path d="M16 50C46 16 76 22 104 46S164 76 196 46 254 20 284 42" fill="none" stroke="#7a1e2c" stroke-width="2.2"/>`;
@@ -751,7 +775,6 @@ const CONFIG = {
   if (guest) {
     $$(".guest-name").forEach((el) => (el.textContent = guest));
     $$(".to").forEach((el) => (el.hidden = false));
-    if (!$("#f-name").value) $("#f-name").value = guest;
   }
 
   /* ---------- quick actions (bottom bar) ------------------------------- */
@@ -838,23 +861,4 @@ const CONFIG = {
     document.body.classList.remove("locked");
   }
 
-  /* ---------- rsvp ------------------------------------------------------ */
-  const form = $("#form"), done = $("#done"), KEY = "nj_rsvp";
-  const showDone = (name) => { $("#done-name").textContent = name; form.hidden = true; done.hidden = false; };
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = $("#f-name").value.trim();
-    if (!name) return $("#f-name").focus();
-    const yes = form.elements.attend.value === "yes";
-    const n = $("#f-guests").value, note = $("#f-note").value.trim();
-    try { localStorage.setItem(KEY, JSON.stringify({ name, yes, n, note })); } catch (_) {}
-    showDone(name);
-    if (CONFIG.rsvpWhatsApp) {
-      let msg = CONFIG.copy[lang][yes ? "waYes" : "waNo"].replace("{name}", name).replace("{n}", n);
-      if (note) msg += "\n\n" + note;
-      window.open(`https://wa.me/${CONFIG.rsvpWhatsApp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-    }
-  });
-  $("#change").addEventListener("click", () => { done.hidden = true; form.hidden = false; });
-  try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved) showDone(saved.name); } catch (_) {}
 })();
