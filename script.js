@@ -16,8 +16,8 @@ const CONFIG = {
   // Your photos: put them in assets/ with these names. Missing ones are skipped;
   // if there are none, "ನಮ್ಮ ಜೋಡಿ" stays hidden.
   photos: {
-    couple: "assets/couple.jpg?v=raw",
-    gallery: ["assets/photo4.jpg", "assets/photo3.jpg?v=raw"],
+    couple: "assets/couple.jpg?v=2",
+    gallery: ["assets/photo4.jpg?v=2", "assets/photo3.jpg?v=2"],
   },
   // Music: put a song at assets/music.mp3 and the speaker button appears.
 
@@ -681,6 +681,9 @@ const CONFIG = {
 
   // photos: show only the ones that exist
   const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(src); i.onerror = () => res(null); i.src = src; });
+  let photosStarted = false;
+  const loadPhotos = () => {
+  if (photosStarted) return; photosStarted = true;
   Promise.all([CONFIG.photos.couple, ...CONFIG.photos.gallery].map(load)).then(([couple, ...gal]) => {
     const ok = gal.filter(Boolean);
     if (couple) { $("#couple-photo").src = couple; $("#portrait").hidden = false; }
@@ -723,6 +726,8 @@ const CONFIG = {
       if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
     });
   });
+  };
+  addEventListener("load", () => setTimeout(loadPhotos, 4000));
 
   /* ---------- language ------------------------------------------------- */
   // animations replay every time a block comes into view, scrolling down or back up:
@@ -839,6 +844,7 @@ const CONFIG = {
     if (gate.classList.contains("open")) return;
     gate.classList.add("open");
     play();
+    loadPhotos();
     setTimeout(() => shower(46), 1400);
     timers = [
       setTimeout(() => document.body.classList.remove("locked"), 1900),
